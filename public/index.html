@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pet Central — Pet Nutrition Quiz</title>
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1297724602226908');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1297724602226908&ev=PageView&noscript=1"/></noscript>
+
+<!-- Klaviyo -->
+<script async src="https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=SBiQhW"></script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════
+   CSS Custom Properties — set from config in JS
+   ═══════════════════════════════════════════ */
+:root {
+  --c-primary:    #1B3A6B;
+  --c-accent:     #F5820A;
+  --c-accent-dk:  #D96F00;
+  --c-bg:         #FFFCFB;
+  --c-card:       #FFFFFF;
+  --c-text:       #1B3A6B;
+  --c-muted:      #8A9BB5;
+  --c-divider:    #D6DCE8;
+  --c-error:      #D94040;
+  --c-tip-bg:     #FEF9E7;
+  --c-tip-border: #F5D76E;
+  --c-selected:   rgba(245,130,10,0.08);
+  --r-card:       12px;
+  --r-btn:        8px;
+  --r-pill:       100px;
+  --f-heading:    'Fraunces', serif;
+  --f-body:       'DM Sans', sans-serif;
+}
+
+/* ═══════════════════════════════════════════
+   Reset
+   ═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--f-body);font-weight:400;
+  background:var(--c-bg);color:var(--c-text);
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  line-height:1.6;
+}
+h1,h2,h3{font-family:var(--f-heading);font-weight:700;line-height:1.15}
+button{font-family:var(--f-body)}
+
+/* ═══════════════════════════════════════════
+   Header / Nav Bar
+   ═══════════════════════════════════════════ */
+.quiz-header{
+  position:sticky;top:0;z-index:50;
+  background:var(--c-card);
+  border-bottom:1px solid var(--c-divider);
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:center;
+}
+.quiz-logo-img{height:32px;width:auto;display:block}
+.quiz-logo-text{
+  font-family:var(--f-heading);font-size:1.35rem;font-weight:700;
+  color:var(--c-primary);letter-spacing:-0.01em;
+}
+
+/* ═══════════════════════════════════════════
+   Main Container
+   ═══════════════════════════════════════════ */
+.quiz-main{
+  max-width:520px;margin:0 auto;
+  padding:24px 20px 120px;
+  min-height:calc(100vh - 61px);
+}
+
+/* ═══════════════════════════════════════════
+   Section Progress
+   ═══════════════════════════════════════════ */
+.section-progress{margin-bottom:24px}
+.section-progress-labels{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;
+}
+.section-progress-step{
+  font-size:0.75rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--c-muted);
+}
+.section-progress-pct{
+  font-size:0.75rem;font-weight:600;color:var(--c-muted);
+}
+.progress-track{
+  height:8px;background:var(--c-divider);
+  border-radius:var(--r-pill);overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:var(--r-pill);
+  background:var(--c-primary);
+  transition:width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width:0;
+}
+
+/* ═══════════════════════════════════════════
+   Section Header
+   ═══════════════════════════════════════════ */
+.section-header{margin-bottom:20px}
+.section-title{
+  font-size:clamp(1.5rem,4vw,2rem);
+  color:var(--c-text);margin-bottom:4px;
+}
+.section-subtitle{
+  font-size:0.95rem;color:var(--c-muted);line-height:1.5;
+}
+
+/* ═══════════════════════════════════════════
+   Question Card
+   ═══════════════════════════════════════════ */
+.question-card{
+  background:var(--c-card);
+  border:1px solid var(--c-divider);
+  border-radius:var(--r-card);
+  padding:28px 24px;
+  min-height:200px;
+  position:relative;overflow:hidden;
+}
+
+/* ═══════════════════════════════════════════
+   Question Content & Transitions
+   ═══════════════════════════════════════════ */
+.q-wrap{width:100%}
+.q-wrap.entering{animation:qIn 0.3s ease forwards}
+.q-wrap.exiting{animation:qOut 0.25s ease forwards;position:absolute;top:28px;left:24px;right:24px;pointer-events:none}
+.q-wrap.entering-back{animation:qInBack 0.3s ease forwards}
+@keyframes qIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-30px)}}
+@keyframes qInBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+
+/* ═══════════════════════════════════════════
+   Question Typography
+   ═══════════════════════════════════════════ */
+.q-label{
+  font-family:var(--f-heading);
+  font-size:clamp(1.15rem,3vw,1.5rem);
+  color:var(--c-text);text-align:center;
+  margin-bottom:6px;line-height:1.2;
+}
+.q-helper{
+  font-size:0.875rem;color:var(--c-muted);
+  text-align:center;margin-bottom:20px;line-height:1.5;
+}
+.q-label+.q-options,
+.q-label+.q-visual-select,
+.q-label+.q-input-wrap{margin-top:20px}
+
+/* ═══════════════════════════════════════════
+   Visual Pet Select (dog / cat cards)
+   ═══════════════════════════════════════════ */
+.q-visual-select{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.q-visual-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 16px;
+  background:var(--c-card);
+  border:2px solid var(--c-divider);
+  border-radius:var(--r-card);
+  cursor:pointer;transition:all 0.2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.q-visual-card:hover{border-color:var(--c-muted)}
+.q-visual-card.selected{
+  border-color:var(--c-accent);
+  background:var(--c-selected);
+}
+.q-visual-card-icon{font-size:2.5rem;margin-bottom:8px;line-height:1}
+.q-visual-card-label{
+  font-weight:600;font-size:1rem;color:var(--c-text);
+}
+
+/* ═══════════════════════════════════════════
+   Options (radio / checkbox rows)
+   ═══════════════════════════════════════════ */
+.q-options{display:flex;flex-direction:column;gap:8px}
+
+.q-opt{
+  display:flex;align-items:center;width:100%;
+  min-height:52px;padding:12px 16px;
+  background:var(--c-card);
+  border:1.5px solid var(--c-divider);
+  border-radius:var(--r-card);
+  font-size:0.95rem;font-weight:500;color:var(--c-text);
+  cursor:pointer;transition:all 0.2s ease;
+  text-align:left;-webkit-tap-highlight-color:transparent;
+  user-select:none;line-height:1.4;
+}
+.q-opt:hover{border-color:var(--c-muted)}
+.q-opt.selected{
+  border-color:var(--c-accent);
+  background:var(--c-selected);
+}
+
+/* Radio circle */
+.q-opt-check{
+  width:22px;height:22px;min-width:22px;
+  border:2px solid var(--c-divider);border-radius:50%;
+  margin-right:14px;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s ease;
+}
+.q-opt.selected .q-opt-check{
+  border-color:var(--c-accent);background:var(--c-accent);
+}
+.q-opt.selected .q-opt-check::after{
+  content:'';display:block;width:6px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg);margin-top:-2px;
+}
+
+/* Checkbox square */
+.q-opt.multi .q-opt-check{border-radius:4px}
+
+/* ═══════════════════════════════════════════
+   Visual Grid — Body Condition Score
+   ═══════════════════════════════════════════ */
+.q-bcs-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+}
+.q-bcs-card{
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 8px 14px;
+  border:2px solid var(--c-divider);border-radius:var(--r-card);
+  cursor:pointer;transition:all 0.2s ease;
+  position:relative;text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.q-bcs-card:hover{border-color:var(--c-muted)}
+.q-bcs-card.selected{
+  border-color:var(--c-accent);background:var(--c-selected);
+}
+.q-bcs-badge{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--c-divider);color:var(--c-muted);
+  font-size:0.75rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:10px;transition:all 0.2s ease;
+}
+.q-bcs-card.selected .q-bcs-badge{
+  background:var(--c-primary);color:#fff;
+}
+.q-bcs-card.selected .q-bcs-badge::after{
+  content:'✓';
+}
+.q-bcs-card.selected .q-bcs-badge-num{display:none}
+.q-bcs-illust{
+  width:80px;height:56px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+.q-bcs-illust img{max-width:100%;max-height:100%;object-fit:contain}
+.q-bcs-illust svg{width:100%;height:100%;color:var(--c-primary)}
+.q-bcs-label{
+  font-weight:700;font-size:0.7rem;
+  text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--c-text);margin-bottom:4px;
+}
+.q-bcs-desc{
+  font-size:0.72rem;color:var(--c-muted);line-height:1.35;
+}
+
+/* ═══════════════════════════════════════════
+   Text / Textarea Inputs
+   ═══════════════════════════════════════════ */
+.q-input-wrap{margin-top:4px}
+.q-text-input{
+  width:100%;padding:12px 0;
+  background:transparent;border:none;
+  border-bottom:1.5px solid var(--c-primary);
+  font-family:var(--f-body);font-size:1rem;color:var(--c-text);
+  outline:none;transition:border-color 0.2s ease;
+  -webkit-appearance:none;border-radius:0;
+}
+.q-text-input:focus{border-bottom-width:2px}
+.q-text-input::placeholder{color:var(--c-muted)}
+textarea.q-text-input{
+  min-height:100px;resize:vertical;line-height:1.6;
+  border-bottom:1.5px solid var(--c-primary);
+}
+.q-text-input.error{border-bottom-color:var(--c-error)}
+
+/* ═══════════════════════════════════════════
+   Date Select (month + year)
+   ═══════════════════════════════════════════ */
+.q-date-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-top:4px;
+}
+.q-select{
+  width:100%;padding:12px 16px;
+  background:var(--c-card);
+  border:1.5px solid var(--c-divider);
+  border-radius:var(--r-card);
+  font-family:var(--f-body);font-size:0.95rem;color:var(--c-text);
+  cursor:pointer;outline:none;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238A9BB5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+}
+.q-select:focus{border-color:var(--c-primary)}
+
+/* ═══════════════════════════════════════════
+   Breed Autocomplete
+   ═══════════════════════════════════════════ */
+.q-breed-wrap{position:relative}
+.q-breed-suggestions{
+  position:absolute;top:100%;left:0;right:0;
+  background:var(--c-card);border:1px solid var(--c-divider);
+  border-radius:0 0 var(--r-card) var(--r-card);
+  max-height:200px;overflow-y:auto;z-index:10;
+  box-shadow:0 8px 24px rgba(27,58,107,0.1);
+  display:none;
+}
+.q-breed-suggestions.open{display:block}
+.q-breed-item{
+  padding:10px 16px;font-size:0.9rem;
+  cursor:pointer;transition:background 0.1s ease;
+}
+.q-breed-item:hover,.q-breed-item.highlighted{background:var(--c-selected)}
+
+/* ═══════════════════════════════════════════
+   Tip Card
+   ═══════════════════════════════════════════ */
+.q-tip{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--c-tip-bg);
+  border:1px solid var(--c-tip-border);
+  border-radius:var(--r-card);
+  padding:14px 16px;margin-top:16px;
+  font-size:0.85rem;line-height:1.5;color:var(--c-text);
+  animation:tipIn 0.3s ease;
+}
+.q-tip-icon{font-size:1.2rem;line-height:1;flex-shrink:0;margin-top:1px}
+.q-tip b{font-weight:600}
+@keyframes tipIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════
+   Supplement Recommendation Cards
+   ═══════════════════════════════════════════ */
+.q-supp-section{margin-bottom:20px}
+.q-supp-heading{
+  font-size:0.8rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--c-accent-dk);margin-bottom:10px;
+}
+.q-supp-rec{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;
+  background:var(--c-selected);border:1.5px solid var(--c-accent);
+  border-radius:var(--r-card);margin-bottom:8px;
+  font-size:0.9rem;font-weight:500;color:var(--c-text);
+}
+.q-supp-rec-icon{font-size:1.1rem}
+.q-supp-rec-badge{
+  margin-left:auto;font-size:0.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.06em;
+  color:var(--c-accent-dk);background:rgba(245,130,10,0.15);
+  padding:3px 8px;border-radius:var(--r-pill);
+}
+
+/* ═══════════════════════════════════════════
+   Other Input (for multi_choice_other)
+   ═══════════════════════════════════════════ */
+.q-other-input-wrap{
+  margin-top:8px;display:none;
+}
+.q-other-input-wrap.visible{display:block}
+
+/* ═══════════════════════════════════════════
+   Fixed Footer
+   ═══════════════════════════════════════════ */
+.quiz-footer{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:var(--c-card);
+  border-top:1px solid var(--c-divider);
+  padding:16px 20px;
+  padding-bottom:max(16px, env(safe-area-inset-bottom));
+}
+.quiz-footer-inner{
+  max-width:520px;margin:0 auto;
+  display:flex;gap:12px;align-items:center;
+}
+.btn-back{
+  min-width:100px;padding:14px 24px;
+  background:transparent;
+  border:1.5px solid var(--c-divider);
+  border-radius:var(--r-btn);
+  font-size:0.95rem;font-weight:600;color:var(--c-text);
+  cursor:pointer;transition:all 0.2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-back:hover{border-color:var(--c-muted);background:rgba(27,58,107,0.03)}
+.btn-back.hidden{visibility:hidden}
+.btn-next-main{
+  flex:1;padding:14px 24px;
+  background:var(--c-primary);color:#fff;
+  border:none;border-radius:var(--r-btn);
+  font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-next-main:hover{filter:brightness(1.15)}
+.btn-next-main:active{transform:scale(0.99)}
+.btn-next-main:disabled{background:var(--c-divider);color:var(--c-muted);cursor:not-allowed;transform:none}
+
+/* ═══════════════════════════════════════════
+   Landing Page
+   ═══════════════════════════════════════════ */
+.landing{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;
+  padding:40px 20px 60px;
+  min-height:calc(100vh - 61px);
+  background-image:url("bg-pattern.png");
+  background-repeat:repeat;
+  background-size:400px;
+}
+
+/* ── White panel ── */
+.landing-hero{
+  display:none; /* no longer a separate section */
+}
+.landing-panel{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 4px 32px rgba(22,62,111,0.08);
+  padding:48px 40px 52px;
+  max-width:580px;width:100%;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+/* ── Badge & flanking animals ── */
+.landing-badge-row{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:0;margin-bottom:28px;position:relative;
+}
+.landing-hero-asset{
+  width:280px;max-width:80%;height:auto;
+}
+
+/* legacy classes — hidden */
+.landing-animal,.landing-badge,.landing-badge-img,
+.landing-badge-check,.landing-badge-label,.landing-badge-title,.landing-badge-sub{display:none}
+
+/* ── Heading & subtitle ── */
+.landing-content{
+  display:contents; /* children flow into .landing-panel */
+}
+.landing-heading{
+  font-family:var(--f-heading);
+  font-size:clamp(1.5rem,5vw,2.3rem);
+  color:var(--c-text);margin-bottom:14px;line-height:1.15;
+  max-width:480px;
+}
+.landing-sub{
+  font-size:1rem;color:var(--c-muted);
+  max-width:380px;margin:0 auto 32px;line-height:1.6;
+}
+.landing-cta{
+  padding:18px 64px;
+  background:var(--c-accent);color:#fff;
+  border:none;border-radius:var(--r-pill);
+  font-family:var(--f-body);
+  font-size:1.1rem;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.25s ease;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 4px 16px rgba(245,130,10,0.3);
+}
+.landing-cta:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 24px rgba(245,130,10,0.4);
+  filter:brightness(1.05);
+}
+.landing-cta:active{transform:translateY(0);box-shadow:0 2px 8px rgba(245,130,10,0.3)}
+.landing-trust{
+  margin-top:16px;font-size:0.82rem;color:var(--c-muted);
+}
+
+/* ── Landing entrance animations ── */
+@keyframes badgePop{
+  0%{opacity:0;transform:scale(0.6)}
+  60%{transform:scale(1.06)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.landing-badge-row{animation:badgePop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.15s both}
+.landing-heading{animation:fadeSlideUp 0.5s ease 0.4s both}
+.landing-sub{animation:fadeSlideUp 0.5s ease 0.55s both}
+.landing-cta{animation:fadeSlideUp 0.5s ease 0.65s both}
+.landing-trust{animation:fadeSlideUp 0.5s ease 0.75s both}
+
+@media(max-width:600px){
+  .landing{padding:24px 16px 40px}
+  .landing-panel{padding:32px 20px 36px;border-radius:12px}
+  .landing-hero-asset{width:220px}
+}
+
+/* ═══════════════════════════════════════════
+   Lead Capture Form
+   ═══════════════════════════════════════════ */
+.lead-section{padding:8px 0}
+.lead-heading{
+  font-family:var(--f-heading);
+  font-size:clamp(1.5rem,5vw,2rem);
+  color:var(--c-text);margin-bottom:12px;line-height:1.15;
+}
+.lead-sub{font-size:0.9rem;color:var(--c-muted);margin-bottom:0;line-height:1.5}
+.lead-form-card{
+  background:var(--c-card);
+  border:1px solid var(--c-divider);
+  border-radius:var(--r-card);
+  padding:24px 20px;
+  margin-top:24px;
+}
+.form-group{margin-bottom:20px}
+.form-group:last-child{margin-bottom:0}
+.form-group label{
+  display:block;font-size:0.95rem;font-weight:700;
+  color:var(--c-text);margin-bottom:8px;
+}
+.form-input{
+  width:100%;padding:14px 16px;
+  background:var(--c-card);
+  border:1.5px solid var(--c-divider);
+  border-radius:var(--r-card);
+  font-family:var(--f-body);font-size:0.95rem;color:var(--c-text);
+  outline:none;transition:border-color 0.2s ease;
+  -webkit-appearance:none;
+}
+.form-input:focus{border-color:var(--c-primary)}
+.form-input::placeholder{color:var(--c-muted)}
+.form-input.error{border-color:var(--c-error)}
+.phone-input-wrap{
+  display:flex;align-items:center;
+  border:1.5px solid var(--c-divider);border-radius:var(--r-card);
+  overflow:hidden;transition:border-color 0.2s ease;
+}
+.phone-input-wrap:focus-within{border-color:var(--c-primary)}
+.phone-prefix{
+  display:flex;align-items:center;gap:6px;
+  padding:14px 12px 14px 16px;
+  font-size:0.95rem;color:var(--c-muted);white-space:nowrap;
+  border-right:1px solid var(--c-divider);
+  background:transparent;
+}
+.phone-input-wrap .form-input{
+  border:none;border-radius:0;
+}
+.consent-wrap{
+  display:flex;align-items:flex-start;gap:12px;
+  margin:8px 0 0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.consent-wrap input[type="checkbox"]{
+  width:22px;height:22px;min-width:22px;margin-top:2px;
+  accent-color:var(--c-accent);cursor:pointer;
+}
+.consent-wrap span{font-size:0.85rem;color:var(--c-muted);line-height:1.5}
+.form-error{font-size:0.82rem;color:var(--c-error);margin-top:4px;display:none}
+.form-error.visible{display:block}
+
+/* ═══════════════════════════════════════════
+   Product Recommendations
+   ═══════════════════════════════════════════ */
+.reco-screen{padding:8px 0 32px}
+.reco-heading{
+  font-family:var(--f-heading);
+  font-size:clamp(1.3rem,4vw,1.75rem);
+  color:var(--c-text);margin-bottom:6px;line-height:1.15;
+}
+.reco-sub{font-size:0.9rem;color:var(--c-muted);margin-bottom:24px;line-height:1.5}
+.reco-intro{font-size:0.95rem;color:var(--c-text);margin-bottom:24px;line-height:1.6;background:var(--c-bg-alt,#f5f0ea);border-left:3px solid var(--c-accent);padding:10px 14px;border-radius:0 6px 6px 0}
+.reco-loading{text-align:center;padding:48px 0}
+.reco-spinner{
+  width:36px;height:36px;
+  border:3px solid var(--c-divider);border-top-color:var(--c-primary);
+  border-radius:50%;animation:spin 0.7s linear infinite;
+  margin:0 auto 12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reco-grid{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+.reco-card{
+  background:var(--c-card);border:1px solid var(--c-divider);
+  border-radius:var(--r-card);overflow:hidden;
+  transition:box-shadow 0.2s ease;
+}
+.reco-card:hover{box-shadow:0 4px 16px rgba(27,58,107,0.08)}
+.reco-card-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.reco-card-placeholder{
+  width:100%;aspect-ratio:16/9;
+  background:linear-gradient(135deg,#F5EDE3,#ffe9cc);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+}
+.reco-card-body{padding:14px 18px}
+.reco-card-name{font-weight:600;font-size:0.95rem;color:var(--c-text);margin-bottom:4px}
+.reco-card-reason{font-size:0.8rem;color:var(--c-accent);font-weight:600;margin-bottom:6px;line-height:1.4}
+.reco-card-desc{font-size:0.82rem;color:var(--c-muted);margin-bottom:10px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reco-card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reco-card-price{font-family:var(--f-heading);font-size:1rem;font-weight:700;color:var(--c-text)}
+.reco-card-btn{
+  padding:8px 18px;background:var(--c-primary);color:#fff;
+  border:none;border-radius:var(--r-btn);
+  font-size:0.82rem;font-weight:600;cursor:pointer;
+  text-decoration:none;white-space:nowrap;transition:all 0.2s ease;
+}
+.reco-card-btn:hover{filter:brightness(1.15)}
+
+/* ═══════════════════════════════════════════
+   Completion
+   ═══════════════════════════════════════════ */
+.completion{text-align:center;padding:48px 0}
+.completion-icon{font-size:3rem;margin-bottom:20px;line-height:1}
+.completion-heading{
+  font-family:var(--f-heading);font-size:clamp(1.3rem,4vw,1.75rem);
+  color:var(--c-text);margin-bottom:12px;
+}
+.completion-body{font-size:0.95rem;color:var(--c-muted);line-height:1.6;max-width:320px;margin:0 auto}
+
+/* ═══════════════════════════════════════════
+   Responsive
+   ═══════════════════════════════════════════ */
+@media(min-width:600px){
+  .quiz-main{padding:32px 24px 120px}
+  .question-card{padding:36px 32px}
+  .reco-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+}
+
+/* ═══════════════════════════════════════════
+   Utility
+   ═══════════════════════════════════════════ */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="quiz-header" id="quizHeader">
+  <span class="quiz-logo-text" id="logoText">Pet Central</span>
+  <img class="quiz-logo-img hidden" id="logoImg" alt="Logo">
+</header>
+
+<!-- Landing Page -->
+<div id="landingPage">
+  <div class="landing">
+    <div class="landing-panel">
+      <div class="landing-badge-row">
+        <img class="landing-hero-asset" src="landing-hero.png" alt="Expert-Led Pet Nutrition — Dog and Cat">
+      </div>
+      <h1 class="landing-heading" id="landingHeading">Are you ready to get the best care for your pet?</h1>
+      <p class="landing-sub" id="landingSub">Answer a few questions and get tailored expert recommendations.</p>
+      <button class="landing-cta" id="startBtn">Get Started</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quiz (hidden until start) -->
+<div id="quizPage" class="hidden">
+  <main class="quiz-main">
+    <!-- Section Progress -->
+    <div class="section-progress">
+      <div class="section-progress-labels">
+        <span class="section-progress-step" id="sectionStep">STEP 1 OF 5</span>
+        <span class="section-progress-pct" id="sectionPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="section-header">
+      <h1 class="section-title" id="sectionTitle"></h1>
+      <p class="section-subtitle" id="sectionSub"></p>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" id="questionCard"></div>
+  </main>
+
+  <!-- Fixed Footer -->
+  <div class="quiz-footer">
+    <div class="quiz-footer-inner">
+      <button class="btn-back hidden" id="btnBack">Back</button>
+      <button class="btn-next-main" id="btnNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lead Capture (hidden) -->
+<div id="leadPage" class="hidden">
+  <main class="quiz-main" id="leadContent"></main>
+  <div class="quiz-footer">
+    <div class="quiz-footer-inner">
+      <button class="btn-back hidden" id="leadBack">Back</button>
+      <button class="btn-next-main" id="leadSubmit" style="background:var(--c-accent);border-radius:var(--r-card)">Get my recommendations</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recommendations (hidden) -->
+<div id="recoPage" class="hidden">
+  <main class="quiz-main" id="recoContent"></main>
+</div>
+
+<!-- Completion (hidden) -->
+<div id="completionPage" class="hidden">
+  <main class="quiz-main" id="completionContent"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ═══════════════════════════════════════════════════
+   QUIZ CONFIG — change this to rebrand / reconfigure
+   ═══════════════════════════════════════════════════ */
+var CONFIG = {
+  brand: {
+    name: "Pet Central",
+    logo: null, // URL string or null for text
+    colors: {
+      primary:"#1B3A6B", accent:"#F5820A", accentDark:"#D96F00",
+      background:"#FFFCFB", card:"#FFFFFF", text:"#1B3A6B",
+      muted:"#8A9BB5", divider:"#D6DCE8", error:"#D94040",
+      tipBg:"#FEF9E7", tipBorder:"#F5D76E", selected:"rgba(245,130,10,0.08)"
+    },
+    fonts: {
+      heading:"'Fraunces', serif",
+      body:"'DM Sans', sans-serif",
+      url:"https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap"
+    },
+    radius:{ card:"12px", button:"8px" }
+  },
+  landing: {
+    icon: "🐾",
+    heading: "Are you ready to get the best care for your pet?",
+    subtitle: "Answer a few questions and get tailored expert recommendations.",
+    cta: "Get Started",
+    trust: "Takes about 2 minutes \u00b7 100% free"
+  },
+  sections: [
+    {
+      id:"profile", title:"Profile & Basics",
+      subtitle:"Let\u2019s get to know your pet",
+      questions:[
+        { id:"pet_species", type:"visual_select", label:"What type of pet do you have?",
+          options:[{value:"Dog",icon:'<img src="select-dog.png" alt="Dog" style="width:48px;height:auto">',label:"Dog"},{value:"Cat",icon:'<img src="select-cat.png" alt="Cat" style="width:48px;height:auto">',label:"Cat"}] },
+        { id:"pet_name", type:"text", label:"What\u2019s your {species}\u2019s name?", placeholder:"e.g., Max, Bella, Charlie", required:true },
+        { id:"pet_gender", type:"single", label:"Is {name} male or female?", options:["Male","Female"] },
+        { id:"birthday", type:"date", label:"When was {name} born?", helper:"Approximate is fine \u2014 we use this for life-stage recommendations." },
+        { id:"breed_type", type:"single", label:"Is {name} mixed or pure breed?", options:["Mixed breed","Pure breed"] },
+        { id:"pet_breed", type:"breed", label:"Select {name}\u2019s breed", placeholder:"Start typing a breed\u2026", required:false }
+      ]
+    },
+    {
+      id:"body", title:"Body & Activity",
+      subtitle:"We use this to balance calories and portion size",
+      questions:[
+        { id:"pet_size", type:"single", label:"What size best describes {name} when fully grown?",
+          options:["Small (under 10kg)","Medium (10\u201325kg)","Large (25\u201345kg)","Giant (45kg+)"] },
+        { id:"body_condition", type:"bcs", label:"Which looks most like {name}?", helper:"Body Condition Score helps us tailor nutrition." },
+        { id:"activity_level", type:"single", label:"How active is {name}?",
+          options:["Low \u2014 Mostly rests","Moderate \u2014 Daily walks","High \u2014 Very energetic","Very High \u2014 Working / sport dog"] }
+      ]
+    },
+    {
+      id:"diet", title:"Dietary Preferences",
+      subtitle:"Help us find the perfect match for your pet\u2019s needs",
+      questions:[
+        { id:"food_format", type:"single", label:"What is {name}\u2019s preferred food format?",
+          options:["Dry kibble","Wet food","Fresh / raw","Mix of formats"] },
+        { id:"food_allergies", type:"multi", label:"Does {name} have any allergies?", helper:"Select all that apply",
+          options:["No known allergies","Grain/Gluten","Chicken","Beef","Fish","Dairy","Egg"],
+          noneValue:"No known allergies",
+          tips:{"Chicken":"Lamb and duck are great protein alternatives to chicken \u2014 we\u2019ll factor this in.",
+                "Grain/Gluten":"We\u2019ll prioritise grain-free options in your recommendations.",
+                "Beef":"Fish and lamb are excellent alternatives to beef."} }
+      ]
+    },
+    {
+      id:"supplements", title:"Supplements",
+      subtitle:"Based on {name}\u2019s profile, here\u2019s what we recommend",
+      questions:[
+        { id:"supplements", type:"supplement", label:"Recommended for {name}", helper:"You can also add optional extras below." }
+      ]
+    },
+    {
+      id:"health", title:"Health Concerns",
+      subtitle:"This helps us fine-tune recommendations",
+      questions:[
+        { id:"health_concerns", type:"multi_other", label:"Have you noticed anything concerning with {name} lately?",
+          helper:"Select all that apply",
+          options:["No concerns","Itchy / irritated skin","Digestive issues","Low energy","Weight gain","Joint stiffness","Dull coat","Bad breath","Anxiety / stress","Excessive shedding"],
+          noneValue:"No concerns" }
+      ]
+    }
+  ],
+  leadCapture: {
+    heading: "Get your personalised plan for {name}",
+    fields: [
+      { id:"owner_name", label:"Name", type:"text", placeholder:"Name & Surname", required:true },
+      { id:"owner_email", label:"Email", type:"email", placeholder:"Email address", required:true },
+      { id:"owner_phone", label:"Mobile number", type:"phone", placeholder:"Mobile Number", required:false }
+    ],
+    consent: "Yes, I want to receive emails from our pet care partners. Get personalized pet care tips, product recommendations, and exclusive offers.",
+    cta: "Get my recommendations"
+  },
+  tracking: {
+    metaPixelId: "1297724602226908",
+    klaviyoId: "SBiQhW",
+    supabaseUrl: "https://opvldffhoosizfdxkdfq.supabase.co",
+    supabaseKey: "sb_publishable_Os9WFCkLEwJGz9q2dF6lbg_Oy9rBIC1",
+    productClientId: "e17f52cd-9d8f-43c0-8c97-4009e9d1c9a1"
+  }
+};
+
+/* ═══════════════════════════════════════════
+   Breed Conditions Database
+   ═══════════════════════════════════════════ */
+var BREED_DB = {
+  dogs:{
+    "Labrador Retriever":["Hip dysplasia","Elbow dysplasia","Obesity","Exercise-induced collapse","Progressive retinal atrophy","Ear infections"],
+    "Golden Retriever":["Hip dysplasia","Cancer susceptibility","Heart disease","Skin allergies","Elbow dysplasia","Eye problems"],
+    "German Shepherd":["Hip dysplasia","Elbow dysplasia","Degenerative myelopathy","Bloat","Skin allergies","Pancreatic insufficiency"],
+    "French Bulldog":["Breathing difficulties","Skin allergies","Spinal problems","Eye problems","Heat sensitivity","Ear infections"],
+    "English Bulldog":["Breathing difficulties","Hip dysplasia","Skin fold infections","Heart disease","Heat sensitivity","Eye problems","Joint problems"],
+    "Poodle (Standard)":["Hip dysplasia","Eye problems","Bloat","Thyroid issues","Skin allergies","Seizures"],
+    "Poodle (Miniature)":["Eye problems","Kneecap dislocation","Seizures","Thyroid issues","Dental disease","Skin allergies"],
+    "Poodle (Toy)":["Kneecap dislocation","Eye problems","Dental disease","Thyroid issues","Seizures","Collapsed trachea"],
+    "Beagle":["Ear infections","Obesity","Epilepsy","Hip dysplasia","Eye problems","Thyroid issues"],
+    "Rottweiler":["Hip dysplasia","Elbow dysplasia","Heart disease","Cancer susceptibility","Bloat","Eye problems"],
+    "Boxer":["Cancer susceptibility","Heart disease","Hip dysplasia","Thyroid issues","Bloat","Skin allergies"],
+    "Yorkshire Terrier":["Dental disease","Kneecap dislocation","Collapsed trachea","Liver shunt","Eye problems","Hypoglycemia"],
+    "Dachshund":["Back problems","Obesity","Dental disease","Eye problems","Kneecap dislocation","Seizures"],
+    "Doberman":["Heart disease","Hip dysplasia","Von Willebrand disease","Wobbler syndrome","Thyroid issues","Bloat"],
+    "Siberian Husky":["Eye problems","Hip dysplasia","Thyroid issues","Skin allergies","Seizures","Zinc deficiency"],
+    "Great Dane":["Bloat","Heart disease","Hip dysplasia","Bone cancer","Thyroid issues","Wobbler syndrome"],
+    "Miniature Schnauzer":["Pancreatitis","Diabetes","Eye problems","Urinary stones","Liver disease","Skin allergies"],
+    "Shih Tzu":["Eye problems","Breathing difficulties","Dental disease","Ear infections","Kidney disease","Kneecap dislocation"],
+    "Pomeranian":["Dental disease","Collapsed trachea","Kneecap dislocation","Eye problems","Skin allergies","Heart disease"],
+    "Chihuahua":["Dental disease","Kneecap dislocation","Heart disease","Collapsed trachea","Hypoglycemia","Eye problems"],
+    "Pug":["Breathing difficulties","Eye problems","Skin fold infections","Obesity","Heat sensitivity","Spinal problems"],
+    "Border Collie":["Hip dysplasia","Eye problems","Seizures","Collie eye anomaly","Deafness","Thyroid issues"],
+    "Rhodesian Ridgeback":["Hip dysplasia","Elbow dysplasia","Thyroid issues","Dermoid sinus","Bloat","Cancer susceptibility"],
+    "Boerboel":["Hip dysplasia","Elbow dysplasia","Heart disease","Bloat","Eye problems","Joint problems"],
+    "Jack Russell Terrier":["Kneecap dislocation","Eye problems","Deafness","Joint problems","Skin allergies","Dental disease"],
+    "Bull Terrier":["Skin allergies","Heart disease","Kidney disease","Deafness","Kneecap dislocation","Eye problems"],
+    "Staffordshire Bull Terrier":["Skin allergies","Hip dysplasia","Eye problems","Breathing difficulties","Joint problems","Cancer susceptibility"],
+    "Africanis":["Tick-borne diseases","Skin allergies","Hip dysplasia","Dental disease","Obesity"],
+    "Cocker Spaniel":["Ear infections","Eye problems","Hip dysplasia","Skin allergies","Thyroid issues","Heart disease"],
+    "Maltese":["Dental disease","Kneecap dislocation","Collapsed trachea","Eye problems","Liver shunt","Heart disease"],
+    "Weimaraner":["Bloat","Hip dysplasia","Thyroid issues","Eye problems","Skin allergies","Blood clotting disorders"],
+    "Dalmatian":["Deafness","Urinary stones","Skin allergies","Hip dysplasia","Eye problems","Seizures"],
+    "Basset Hound":["Ear infections","Obesity","Back problems","Eye problems","Bloat","Joint problems","Skin fold infections"],
+    "Australian Shepherd":["Hip dysplasia","Eye problems","Epilepsy","Thyroid issues","Cancer susceptibility","Drug sensitivity"],
+    "Cavalier King Charles Spaniel":["Heart disease","Eye problems","Ear infections","Hip dysplasia","Syringomyelia","Kneecap dislocation"],
+    "Bernese Mountain Dog":["Cancer susceptibility","Hip dysplasia","Elbow dysplasia","Bloat","Heart disease","Eye problems"],
+    "Labradoodle":["Hip dysplasia","Elbow dysplasia","Eye problems","Skin allergies","Ear infections","Thyroid issues"],
+    "Goldendoodle":["Hip dysplasia","Eye problems","Skin allergies","Ear infections","Heart disease","Thyroid issues"],
+    "Cockapoo":["Ear infections","Eye problems","Kneecap dislocation","Hip dysplasia","Skin allergies","Dental disease"],
+    "Mixed Breed (Dog)":["Dental disease","Obesity","Skin allergies","Ear infections","Joint problems","Eye problems","Tick-borne diseases"]
+  },
+  cats:{
+    "Persian":["Polycystic kidney disease","Respiratory issues","Dental disease","Eye problems","Skin fold infections","Heart disease"],
+    "Siamese":["Respiratory issues","Dental disease","Eye problems","Heart disease","Kidney disease","Cancer susceptibility"],
+    "Maine Coon":["Heart disease","Hip dysplasia","Spinal muscular atrophy","Kidney disease","Joint problems","Obesity"],
+    "Ragdoll":["Heart disease","Urinary tract issues","Eye problems","Obesity","Dental disease"],
+    "Bengal":["Heart disease","Eye problems","Kneecap dislocation","Skin allergies","Digestive issues"],
+    "British Shorthair":["Heart disease","Obesity","Dental disease","Kidney disease","Eye problems","Joint problems"],
+    "Abyssinian":["Kidney disease","Eye problems","Dental disease","Thyroid issues","Heart disease","Kneecap dislocation"],
+    "Scottish Fold":["Joint problems","Heart disease","Kidney disease","Eye problems","Ear infections"],
+    "Sphynx":["Heart disease","Skin problems","Respiratory issues","Dental disease","Digestive issues","Ear infections"],
+    "Russian Blue":["Obesity","Urinary tract issues","Eye problems","Dental disease","Anxiety-related issues"],
+    "Burmese":["Diabetes","Eye problems","Heart disease","Dental disease","Kidney disease","Respiratory issues"],
+    "Mixed Breed (Cat)":["Dental disease","Obesity","Kidney disease","Urinary tract issues","Skin allergies","Eye problems","Tick-borne diseases"]
+  }
+};
+
+var BREED_NAMES = {dogs:Object.keys(BREED_DB.dogs), cats:Object.keys(BREED_DB.cats)};
+
+var FALLBACK_CONDITIONS = [
+  "No known conditions","Joint/mobility issues","Skin allergies","Digestive issues",
+  "Heart disease","Eye problems","Ear infections","Obesity","Dental disease",
+  "Anxiety/behavioural","Other"
+];
+
+/* ═══════════════════════════════════════════
+   State
+   ═══════════════════════════════════════════ */
+var answers = {};
+var sectionIdx = 0;
+var questionIdx = 0;
+var transitioning = false;
+var phase = "landing"; // landing, quiz, lead, reco, done
+
+/* ═══════════════════════════════════════════
+   Apply Config Theme
+   ═══════════════════════════════════════════ */
+function applyTheme(){
+  var c = CONFIG.brand.colors;
+  var r = document.documentElement;
+  r.style.setProperty("--c-primary", c.primary);
+  r.style.setProperty("--c-accent", c.accent);
+  r.style.setProperty("--c-accent-dk", c.accentDark);
+  r.style.setProperty("--c-bg", c.background);
+  r.style.setProperty("--c-card", c.card);
+  r.style.setProperty("--c-text", c.text);
+  r.style.setProperty("--c-muted", c.muted);
+  r.style.setProperty("--c-divider", c.divider);
+  r.style.setProperty("--c-error", c.error);
+  r.style.setProperty("--c-tip-bg", c.tipBg);
+  r.style.setProperty("--c-tip-border", c.tipBorder);
+  r.style.setProperty("--c-selected", c.selected);
+  r.style.setProperty("--r-card", CONFIG.brand.radius.card);
+  r.style.setProperty("--r-btn", CONFIG.brand.radius.button);
+  r.style.setProperty("--f-heading", CONFIG.brand.fonts.heading);
+  r.style.setProperty("--f-body", CONFIG.brand.fonts.body);
+
+  // Load fonts
+  if(CONFIG.brand.fonts.url){
+    var link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = CONFIG.brand.fonts.url;
+    document.head.appendChild(link);
+  }
+
+  // Brand logo
+  if(CONFIG.brand.logo){
+    document.getElementById("logoImg").src = CONFIG.brand.logo;
+    document.getElementById("logoImg").classList.remove("hidden");
+    document.getElementById("logoText").classList.add("hidden");
+  } else {
+    document.getElementById("logoText").textContent = CONFIG.brand.name;
+  }
+
+  // Landing content (elements may not exist if landing was rebuilt dynamically)
+  var elH = document.getElementById("landingHeading");
+  var elS = document.getElementById("landingSub");
+  var elB = document.getElementById("startBtn");
+  if(elH) elH.textContent = CONFIG.landing.heading;
+  if(elS) elS.textContent = CONFIG.landing.subtitle;
+  if(elB) elB.textContent = CONFIG.landing.cta;
+  document.title = CONFIG.brand.name + " \u2014 Pet Nutrition Quiz";
+}
+
+/* ═══════════════════════════════════════════
+   URL Params & Supabase
+   ═══════════════════════════════════════════ */
+var urlParams = new URLSearchParams(window.location.search);
+var tracking = {
+  campaign_id: urlParams.get("cid") || urlParams.get("campaign_id") || null,
+  client_id: urlParams.get("client_id") || null,
+  utm_source: urlParams.get("utm_source") || null,
+  utm_medium: urlParams.get("utm_medium") || null,
+  utm_campaign: urlParams.get("utm_campaign") || null,
+  utm_content: urlParams.get("utm_content") || null,
+  utm_term: urlParams.get("utm_term") || null
+};
+
+var sbClient = null;
+try {
+  sbClient = window.supabase.createClient(CONFIG.tracking.supabaseUrl, CONFIG.tracking.supabaseKey);
+} catch(e){ console.warn("Supabase init failed:", e); }
+
+/* ═══════════════════════════════════════════
+   Helpers
+   ═══════════════════════════════════════════ */
+function esc(s){ var d=document.createElement("div"); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+function pn(){ return answers.pet_name || "your pet"; }
+function species(){ return answers.pet_species || "pet"; }
+function tpl(s){
+  if(!s) return "";
+  return s.replace(/\{name\}/g, pn()).replace(/\{species\}/g, species().toLowerCase());
+}
+function isEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+/* ═══════════════════════════════════════════
+   Tracking
+   ═══════════════════════════════════════════ */
+function fbEv(name,data){ try{if(window.fbq)fbq("trackCustom",name,data||{});}catch(e){} }
+function klEv(name,data){ try{var q=window._learnq||[];q.push(["track",name,data||{}]);}catch(e){} }
+function klId(email,props){ try{var q=window._learnq||[];var p={"$email":email};if(props)for(var k in props)if(props.hasOwnProperty(k))p[k]=props[k];q.push(["identify",p]);}catch(e){} }
+
+/* ═══════════════════════════════════════════
+   Breed lookup
+   ═══════════════════════════════════════════ */
+function getBreedConditions(){
+  var breed = (answers.pet_breed||"").trim();
+  if(!breed) return null;
+  var db = answers.pet_species==="Cat" ? BREED_DB.cats : BREED_DB.dogs;
+  if(db[breed]) return db[breed];
+  var lo = breed.toLowerCase();
+  for(var k in db){ if(db.hasOwnProperty(k) && k.toLowerCase()===lo) return db[k]; }
+  for(var k2 in db){ if(db.hasOwnProperty(k2)){ var kl=k2.toLowerCase(); if(kl.indexOf(lo)!==-1||lo.indexOf(kl)!==-1) return db[k2]; } }
+  return null;
+}
+
+function getSupplementRecs(){
+  var recs = [];
+  var breed = (answers.pet_breed||"").toLowerCase();
+  var size = (answers.pet_size||"").toLowerCase();
+  var bcs = answers.body_condition||"";
+  var activity = (answers.activity_level||"").toLowerCase();
+  var conditions = getBreedConditions() || [];
+  var condStr = conditions.join(" ").toLowerCase();
+  var birthday = answers.birthday||{};
+  var age = birthday.year ? (new Date().getFullYear() - parseInt(birthday.year)) : 0;
+
+  // Joint support for large/giant, senior, or breeds with hip/joint issues
+  if(size.indexOf("large")!==-1 || size.indexOf("giant")!==-1 ||
+     condStr.indexOf("hip")!==-1 || condStr.indexOf("joint")!==-1 ||
+     condStr.indexOf("elbow")!==-1 || age >= 7){
+    recs.push({name:"Joint Support", icon:"\uD83E\uDDB4", reason:"Recommended for "+pn()+"\u2019s size and breed"});
+  }
+
+  // Omega-3 for skin issues
+  if(condStr.indexOf("skin")!==-1 || condStr.indexOf("coat")!==-1 || condStr.indexOf("allergy")!==-1){
+    recs.push({name:"Omega-3 / Fish Oil", icon:"\uD83D\uDC1F", reason:"Supports healthy skin and coat"});
+  }
+
+  // Probiotics for digestive breeds
+  if(condStr.indexOf("digest")!==-1 || condStr.indexOf("bloat")!==-1 || condStr.indexOf("pancreat")!==-1){
+    recs.push({name:"Probiotics", icon:"\uD83E\uDDA0", reason:"Supports digestive health"});
+  }
+
+  // Multivitamin for seniors
+  if(age >= 7){
+    recs.push({name:"Senior Multivitamin", icon:"\uD83D\uDC8A", reason:"Essential nutrients for senior pets"});
+  }
+
+  // Weight management
+  if(bcs === "overweight"){
+    recs.push({name:"Weight Management Support", icon:"\u2696\uFE0F", reason:"Helps maintain a healthy weight"});
+  }
+
+  if(recs.length === 0){
+    recs.push({name:"Daily Multivitamin", icon:"\uD83D\uDC8A", reason:"A solid foundation for overall health"});
+  }
+
+  return recs;
+}
+
+/* ═══════════════════════════════════════════
+   Progress Calculation
+   ═══════════════════════════════════════════ */
+function totalQuestions(){
+  var n=0;
+  CONFIG.sections.forEach(function(s){ n += s.questions.length; });
+  return n;
+}
+
+function completedQuestions(){
+  var n=0;
+  for(var si=0; si<CONFIG.sections.length; si++){
+    var sec = CONFIG.sections[si];
+    for(var qi=0; qi<sec.questions.length; qi++){
+      if(si < sectionIdx || (si === sectionIdx && qi < questionIdx)){
+        n++;
+      }
+    }
+  }
+  return n;
+}
+
+function updateProgress(){
+  var total = totalQuestions();
+  var done = completedQuestions();
+  var pct = Math.round((done/total)*100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("sectionPct").textContent = pct + "%";
+  document.getElementById("sectionStep").textContent = "STEP " + (sectionIdx+1) + " OF " + CONFIG.sections.length;
+}
+
+function updateSectionHeader(){
+  var sec = CONFIG.sections[sectionIdx];
+  document.getElementById("sectionTitle").textContent = tpl(sec.title);
+  document.getElementById("sectionSub").textContent = tpl(sec.subtitle);
+}
+
+/* ═══════════════════════════════════════════
+   BCS SVG Illustrations
+   ═══════════════════════════════════════════ */
+function bcsSrc(species, condition){
+  var prefix = species==="Cat" ? "Cat" : "Dog";
+  var suffix = condition.charAt(0).toUpperCase() + condition.slice(1);
+  return prefix + "_" + suffix + ".svg";
+}
+
+/* ═══════════════════════════════════════════
+   Question Renderers
+   ═══════════════════════════════════════════ */
+function renderVisualSelect(q){
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-visual-select">';
+  q.options.forEach(function(opt){
+    var sel = answers[q.id]===opt.value ? " selected" : "";
+    html += '<div class="q-visual-card' + sel + '" data-value="' + esc(opt.value) + '">' +
+      '<div class="q-visual-card-icon">' + opt.icon + '</div>' +
+      '<div class="q-visual-card-label">' + esc(opt.label) + '</div></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderText(q){
+  var val = answers[q.id] || "";
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-input-wrap"><input type="text" class="q-text-input" placeholder="' +
+    esc(tpl(q.placeholder||"")) + '" data-id="' + q.id + '" value="' + esc(val) + '"></div>';
+  return html;
+}
+
+function renderSingle(q){
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-options">';
+  q.options.forEach(function(opt){
+    var sel = answers[q.id]===opt ? " selected" : "";
+    html += '<button class="q-opt' + sel + '" type="button" data-value="' + esc(opt) + '">' +
+      '<span class="q-opt-check"></span><span>' + esc(opt) + '</span></button>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderMulti(q){
+  var selected = answers[q.id] || [];
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-options">';
+  q.options.forEach(function(opt){
+    var sel = selected.indexOf(opt)!==-1 ? " selected" : "";
+    html += '<button class="q-opt multi' + sel + '" type="button" data-value="' + esc(opt) + '">' +
+      '<span class="q-opt-check"></span><span>' + esc(opt) + '</span></button>';
+  });
+  html += '</div>';
+  // Tip container
+  html += '<div id="tipContainer"></div>';
+  return html;
+}
+
+function renderMultiOther(q){
+  var selected = answers[q.id] || [];
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-options">';
+  q.options.forEach(function(opt){
+    var sel = selected.indexOf(opt)!==-1 ? " selected" : "";
+    html += '<button class="q-opt multi' + sel + '" type="button" data-value="' + esc(opt) + '">' +
+      '<span class="q-opt-check"></span><span>' + esc(opt) + '</span></button>';
+  });
+  // Other option
+  var otherSel = selected.indexOf("Other")!==-1 ? " selected" : "";
+  html += '<button class="q-opt multi' + otherSel + '" type="button" data-value="Other">' +
+    '<span class="q-opt-check"></span><span>Other</span></button>';
+  html += '</div>';
+  html += '<div class="q-other-input-wrap' + (selected.indexOf("Other")!==-1?" visible":"") + '" id="otherWrap">' +
+    '<input type="text" class="q-text-input" placeholder="Please describe\u2026" data-id="health_other" value="' +
+    esc(answers.health_other||"") + '"></div>';
+  return html;
+}
+
+function renderDate(q){
+  var bd = answers[q.id] || {};
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-date-row">';
+
+  // Month select
+  html += '<select class="q-select" data-field="month"><option value="">Month</option>';
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  months.forEach(function(m,i){
+    var sel = bd.month===(i+1) ? " selected" : "";
+    html += '<option value="' + (i+1) + '"' + sel + '>' + m + '</option>';
+  });
+  html += '</select>';
+
+  // Year select
+  var thisYear = new Date().getFullYear();
+  html += '<select class="q-select" data-field="year"><option value="">Year</option>';
+  for(var y=thisYear; y>=thisYear-25; y--){
+    var sel = bd.year===y ? " selected" : "";
+    html += '<option value="' + y + '"' + sel + '>' + y + '</option>';
+  }
+  html += '</select></div>';
+  return html;
+}
+
+function renderBreed(q){
+  var val = answers[q.id] || "";
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-breed-wrap">' +
+    '<input type="text" class="q-text-input" placeholder="' + esc(tpl(q.placeholder||"")) +
+    '" data-id="' + q.id + '" value="' + esc(val) + '" autocomplete="off">' +
+    '<div class="q-breed-suggestions" id="breedSuggestions"></div></div>';
+  return html;
+}
+
+function renderBCS(q){
+  var val = answers[q.id] || "";
+  var isCat = answers.pet_species==="Cat";
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+  html += '<div class="q-bcs-grid">';
+
+  var species = isCat ? "Cat" : "Dog";
+  var items = [
+    {value:"underweight", num:"1", label:"UNDERWEIGHT", desc:"Ribs visible, very slim"},
+    {value:"ideal", num:"4", label:"IDEAL", desc:"Healthy shape, slight waist"},
+    {value:"overweight", num:"7", label:"OVERWEIGHT", desc:"Rounder body, no waist"}
+  ];
+
+  items.forEach(function(item){
+    var sel = val===item.value ? " selected" : "";
+    html += '<div class="q-bcs-card' + sel + '" data-value="' + item.value + '">' +
+      '<div class="q-bcs-badge"><span class="q-bcs-badge-num">' + item.num + '</span></div>' +
+      '<div class="q-bcs-illust"><img src="' + bcsSrc(species, item.value) + '" alt="' + item.label + '"></div>' +
+      '<div class="q-bcs-label">' + item.label + '</div>' +
+      '<div class="q-bcs-desc">' + item.desc + '</div></div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function renderSupplement(q){
+  var recs = getSupplementRecs();
+  var selected = answers.supplements || [];
+  var html = '<h2 class="q-label">' + esc(tpl(q.label)) + '</h2>';
+  if(q.helper) html += '<p class="q-helper">' + esc(tpl(q.helper)) + '</p>';
+
+  // Recommended
+  html += '<div class="q-supp-section"><div class="q-supp-heading">Recommended</div>';
+  recs.forEach(function(r){
+    html += '<div class="q-supp-rec"><span class="q-supp-rec-icon">' + r.icon + '</span>' +
+      '<span>' + esc(r.name) + '</span><span class="q-supp-rec-badge">Recommended</span></div>';
+  });
+  html += '</div>';
+
+  // Optional extras
+  var extras = ["Multivitamin","Joint support","Omega-3/Fish oil","Probiotics","Skin & coat","Calming / anxiety"];
+  var recNames = recs.map(function(r){ return r.name.toLowerCase(); });
+  var optional = extras.filter(function(e){
+    return recNames.indexOf(e.toLowerCase()) === -1 &&
+           recNames.indexOf(e.split("/")[0].trim().toLowerCase()) === -1;
+  });
+
+  if(optional.length > 0){
+    html += '<div class="q-supp-section" style="margin-top:20px"><div class="q-supp-heading">Optional: Additional Support</div>';
+    html += '<div class="q-options">';
+    optional.forEach(function(opt){
+      var sel = selected.indexOf(opt) !== -1 ? " selected" : "";
+      html += '<button class="q-opt multi' + sel + '" type="button" data-value="' + esc(opt) + '">' +
+        '<span class="q-opt-check"></span><span>' + esc(opt) + '</span></button>';
+    });
+    html += '</div></div>';
+  }
+
+  // Store recommended names as part of supplements answer
+  answers._supp_recs = recs.map(function(r){ return r.name; });
+
+  return html;
+}
+
+/* ═══════════════════════════════════════════
+   Render Current Question
+   ═══════════════════════════════════════════ */
+function renderQuestion(dir){
+  if(transitioning) return;
+  transitioning = true;
+
+  var sec = CONFIG.sections[sectionIdx];
+  var q = sec.questions[questionIdx];
+  var card = document.getElementById("questionCard");
+
+  var html = "";
+  switch(q.type){
+    case "visual_select": html = renderVisualSelect(q); break;
+    case "text": html = renderText(q); break;
+    case "single": html = renderSingle(q); break;
+    case "multi": html = renderMulti(q); break;
+    case "multi_other": html = renderMultiOther(q); break;
+    case "date": html = renderDate(q); break;
+    case "breed": html = renderBreed(q); break;
+    case "bcs": html = renderBCS(q); break;
+    case "supplement": html = renderSupplement(q); break;
+  }
+
+  var wrap = document.createElement("div");
+  wrap.className = "q-wrap" + (dir==="back" ? " entering-back" : " entering");
+  wrap.innerHTML = html;
+
+  var old = card.querySelector(".q-wrap");
+  if(old){
+    old.classList.add("exiting");
+    old.classList.remove("entering","entering-back");
+    var oldRef = old;
+    setTimeout(function(){ if(oldRef.parentNode) oldRef.parentNode.removeChild(oldRef); }, 280);
+    setTimeout(function(){
+      card.appendChild(wrap);
+      bindEvents(wrap, q);
+      transitioning = false;
+    }, 120);
+  } else {
+    card.appendChild(wrap);
+    bindEvents(wrap, q);
+    transitioning = false;
+  }
+
+  updateProgress();
+  updateSectionHeader();
+  updateFooter();
+}
+
+/* ═══════════════════════════════════════════
+   Footer State
+   ═══════════════════════════════════════════ */
+function updateFooter(){
+  var sec = CONFIG.sections[sectionIdx];
+  var q = sec.questions[questionIdx];
+  var backBtn = document.getElementById("btnBack");
+  var nextBtn = document.getElementById("btnNext");
+
+  // Back button
+  if(sectionIdx===0 && questionIdx===0){
+    backBtn.classList.add("hidden");
+  } else {
+    backBtn.classList.remove("hidden");
+  }
+
+  // Next button text
+  var isLastQ = (sectionIdx===CONFIG.sections.length-1 && questionIdx===sec.questions.length-1);
+  nextBtn.textContent = isLastQ ? "Continue" : "Next";
+
+  // Disable logic for required fields
+  updateNextState();
+}
+
+function updateNextState(){
+  var sec = CONFIG.sections[sectionIdx];
+  var q = sec.questions[questionIdx];
+  var nextBtn = document.getElementById("btnNext");
+  var val = answers[q.id];
+
+  if(q.type==="visual_select"){
+    nextBtn.disabled = !val;
+  } else if(q.type==="text" || q.type==="breed"){
+    nextBtn.disabled = q.required!==false && !(val && val.trim());
+  } else if(q.type==="single" || q.type==="bcs"){
+    nextBtn.disabled = !val;
+  } else if(q.type==="date"){
+    var bd = val || {};
+    nextBtn.disabled = !bd.month || !bd.year;
+  } else {
+    nextBtn.disabled = false;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   Event Binding
+   ═══════════════════════════════════════════ */
+function bindEvents(wrap, q){
+  // Visual select
+  if(q.type==="visual_select"){
+    wrap.querySelectorAll(".q-visual-card").forEach(function(card){
+      card.addEventListener("click", function(){
+        answers[q.id] = this.getAttribute("data-value");
+        wrap.querySelectorAll(".q-visual-card").forEach(function(c){ c.classList.remove("selected"); });
+        this.classList.add("selected");
+        updateNextState();
+        setTimeout(goNext, 300);
+      });
+    });
+  }
+
+  // Text input
+  if(q.type==="text"){
+    var inp = wrap.querySelector(".q-text-input");
+    if(inp){
+      inp.addEventListener("input", function(){ answers[q.id]=this.value; updateNextState(); });
+      inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){e.preventDefault(); if(!document.getElementById("btnNext").disabled) goNext();} });
+      setTimeout(function(){ inp.focus(); }, 350);
+    }
+  }
+
+  // Single choice
+  if(q.type==="single"){
+    wrap.querySelectorAll(".q-opt").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        answers[q.id] = this.getAttribute("data-value");
+        wrap.querySelectorAll(".q-opt").forEach(function(b){ b.classList.remove("selected"); });
+        this.classList.add("selected");
+        updateNextState();
+        setTimeout(goNext, 300);
+      });
+    });
+  }
+
+  // Multi choice
+  if(q.type==="multi"){
+    var noneVal = q.noneValue || "";
+    wrap.querySelectorAll(".q-opt").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var val = this.getAttribute("data-value");
+        var arr = (answers[q.id]||[]).slice();
+        if(val===noneVal){
+          arr=[val];
+          wrap.querySelectorAll(".q-opt").forEach(function(b){b.classList.remove("selected");});
+          this.classList.add("selected");
+        } else {
+          var ni=arr.indexOf(noneVal); if(ni!==-1){arr.splice(ni,1); wrap.querySelectorAll(".q-opt").forEach(function(b){if(b.getAttribute("data-value")===noneVal)b.classList.remove("selected");});}
+          var idx=arr.indexOf(val);
+          if(idx!==-1){arr.splice(idx,1);this.classList.remove("selected");}
+          else{arr.push(val);this.classList.add("selected");}
+        }
+        answers[q.id]=arr;
+
+        // Tips
+        if(q.tips){
+          var tipC = document.getElementById("tipContainer");
+          if(tipC){
+            tipC.innerHTML = "";
+            arr.forEach(function(a){
+              if(q.tips[a]){
+                tipC.innerHTML += '<div class="q-tip"><span class="q-tip-icon">\uD83D\uDCA1</span><span><b>Tip:</b> ' + esc(q.tips[a]) + '</span></div>';
+              }
+            });
+          }
+        }
+      });
+    });
+  }
+
+  // Multi with Other
+  if(q.type==="multi_other"){
+    var noneVal = q.noneValue || "";
+    wrap.querySelectorAll(".q-opt").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var val = this.getAttribute("data-value");
+        var arr = (answers[q.id]||[]).slice();
+        if(val===noneVal){
+          arr=[val];
+          wrap.querySelectorAll(".q-opt").forEach(function(b){b.classList.remove("selected");});
+          this.classList.add("selected");
+        } else {
+          var ni=arr.indexOf(noneVal); if(ni!==-1){arr.splice(ni,1); wrap.querySelectorAll(".q-opt").forEach(function(b){if(b.getAttribute("data-value")===noneVal)b.classList.remove("selected");});}
+          var idx=arr.indexOf(val);
+          if(idx!==-1){arr.splice(idx,1);this.classList.remove("selected");}
+          else{arr.push(val);this.classList.add("selected");}
+        }
+        answers[q.id]=arr;
+        // Toggle Other input
+        var ow = document.getElementById("otherWrap");
+        if(ow){ arr.indexOf("Other")!==-1 ? ow.classList.add("visible") : ow.classList.remove("visible"); }
+      });
+    });
+    var otherInp = wrap.querySelector('[data-id="health_other"]');
+    if(otherInp){
+      otherInp.addEventListener("input", function(){ answers.health_other=this.value; });
+    }
+  }
+
+  // Date selects
+  if(q.type==="date"){
+    wrap.querySelectorAll(".q-select").forEach(function(sel){
+      sel.addEventListener("change", function(){
+        if(!answers[q.id]) answers[q.id]={};
+        var field = this.getAttribute("data-field");
+        answers[q.id][field] = parseInt(this.value) || null;
+        updateNextState();
+      });
+    });
+  }
+
+  // BCS grid
+  if(q.type==="bcs"){
+    wrap.querySelectorAll(".q-bcs-card").forEach(function(card){
+      card.addEventListener("click", function(){
+        answers[q.id] = this.getAttribute("data-value");
+        wrap.querySelectorAll(".q-bcs-card").forEach(function(c){c.classList.remove("selected");});
+        this.classList.add("selected");
+        updateNextState();
+        setTimeout(goNext, 400);
+      });
+    });
+  }
+
+  // Breed autocomplete
+  if(q.type==="breed"){
+    var inp = wrap.querySelector(".q-text-input");
+    var sugBox = document.getElementById("breedSuggestions");
+    var breeds = answers.pet_species==="Cat" ? BREED_NAMES.cats : BREED_NAMES.dogs;
+    var highlighted = -1;
+
+    // Mixed breeds skip this question entirely via shouldSkipQuestion()
+
+    if(inp){
+      inp.addEventListener("input", function(){
+        answers[q.id]=this.value;
+        updateNextState();
+        var v = this.value.toLowerCase().trim();
+        if(v.length < 1){ sugBox.classList.remove("open"); sugBox.innerHTML=""; return; }
+        var matches = breeds.filter(function(b){ return b.toLowerCase().indexOf(v)!==-1; }).slice(0,8);
+        if(matches.length===0){ sugBox.classList.remove("open"); return; }
+        highlighted=-1;
+        sugBox.innerHTML = matches.map(function(m,i){ return '<div class="q-breed-item" data-idx="'+i+'" data-value="'+esc(m)+'">'+esc(m)+'</div>'; }).join("");
+        sugBox.classList.add("open");
+        sugBox.querySelectorAll(".q-breed-item").forEach(function(item){
+          item.addEventListener("click",function(){
+            answers[q.id]=this.getAttribute("data-value");
+            inp.value=this.getAttribute("data-value");
+            sugBox.classList.remove("open");
+            updateNextState();
+          });
+        });
+      });
+      inp.addEventListener("keydown", function(e){
+        var items = sugBox.querySelectorAll(".q-breed-item");
+        if(e.key==="ArrowDown"){ e.preventDefault(); highlighted=Math.min(highlighted+1,items.length-1); items.forEach(function(it,i){it.classList.toggle("highlighted",i===highlighted);}); }
+        else if(e.key==="ArrowUp"){ e.preventDefault(); highlighted=Math.max(highlighted-1,0); items.forEach(function(it,i){it.classList.toggle("highlighted",i===highlighted);}); }
+        else if(e.key==="Enter"){ e.preventDefault(); if(highlighted>=0&&items[highlighted]){items[highlighted].click();} else if(!document.getElementById("btnNext").disabled){goNext();} }
+      });
+      inp.addEventListener("blur", function(){ setTimeout(function(){sugBox.classList.remove("open");},200); });
+      setTimeout(function(){ inp.focus(); }, 350);
+    }
+  }
+
+  // Supplement optional selection
+  if(q.type==="supplement"){
+    wrap.querySelectorAll(".q-opt.multi").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var val = this.getAttribute("data-value");
+        var arr = (answers.supplements||[]).slice();
+        var idx = arr.indexOf(val);
+        if(idx!==-1){arr.splice(idx,1);this.classList.remove("selected");}
+        else{arr.push(val);this.classList.add("selected");}
+        answers.supplements = arr;
+      });
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════
+   Navigation
+   ═══════════════════════════════════════════ */
+function shouldSkipQuestion(sec, qi){
+  var q = sec.questions[qi];
+  // Skip breed selector when user chose Mixed breed
+  if(q.id === "pet_breed" && answers.breed_type === "Mixed breed"){
+    answers.pet_breed = answers.pet_species === "Cat" ? "Mixed Breed (Cat)" : "Mixed Breed (Dog)";
+    return true;
+  }
+  return false;
+}
+
+function goNext(){
+  if(transitioning) return;
+
+  var sec = CONFIG.sections[sectionIdx];
+  fbEv("QuizStepComplete", {section:sec.id, question:sec.questions[questionIdx].id});
+
+  // Next question in section
+  if(questionIdx < sec.questions.length - 1){
+    questionIdx++;
+    if(shouldSkipQuestion(sec, questionIdx)){ goNext(); return; }
+    renderQuestion("forward");
+    return;
+  }
+
+  // Next section
+  if(sectionIdx < CONFIG.sections.length - 1){
+    sectionIdx++;
+    questionIdx = 0;
+    var newSec = CONFIG.sections[sectionIdx];
+    if(shouldSkipQuestion(newSec, questionIdx)){ goNext(); return; }
+    renderQuestion("forward");
+    return;
+  }
+
+  // All sections done → lead capture
+  showLeadCapture();
+}
+
+function goBack(){
+  if(transitioning) return;
+
+  if(questionIdx > 0){
+    questionIdx--;
+    var sec = CONFIG.sections[sectionIdx];
+    if(shouldSkipQuestion(sec, questionIdx)){ goBack(); return; }
+    renderQuestion("back");
+    return;
+  }
+
+  if(sectionIdx > 0){
+    sectionIdx--;
+    questionIdx = CONFIG.sections[sectionIdx].questions.length - 1;
+    var prevSec = CONFIG.sections[sectionIdx];
+    if(shouldSkipQuestion(prevSec, questionIdx)){ goBack(); return; }
+    renderQuestion("back");
+    return;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   Lead Capture
+   ═══════════════════════════════════════════ */
+function showLeadCapture(){
+  phase = "lead";
+  document.getElementById("quizPage").classList.add("hidden");
+  document.getElementById("leadPage").classList.remove("hidden");
+
+  var lc = CONFIG.leadCapture;
+
+  // Progress bar showing COMPLETE
+  var html = '<div class="section-progress" style="margin-bottom:24px">' +
+    '<div class="section-progress-labels">' +
+    '<span class="section-progress-step">COMPLETE!</span>' +
+    '<span class="section-progress-pct">100%</span></div>' +
+    '<div class="progress-track"><div class="progress-fill" style="width:100%"></div></div></div>';
+
+  html += '<div class="lead-section">' +
+    '<h2 class="lead-heading">' + esc(tpl(lc.heading)) + '</h2>';
+
+  // Form card
+  html += '<div class="lead-form-card">';
+
+  lc.fields.forEach(function(f){
+    html += '<div class="form-group"><label for="' + f.id + '">' + esc(f.label) + '</label>';
+    if(f.type==="phone"){
+      html += '<div class="phone-input-wrap">' +
+        '<span class="phone-prefix">\uD83C\uDDFF\uD83C\uDDE6 +27</span>' +
+        '<input type="tel" class="form-input" id="' + f.id + '" placeholder="' + esc(f.placeholder||"") +
+        '" data-id="' + f.id + '" value="' + esc(answers[f.id]||"") + '"></div>';
+    } else {
+      html += '<input type="' + (f.type||"text") + '" class="form-input" id="' + f.id +
+        '" placeholder="' + esc(f.placeholder||"") + '" data-id="' + f.id +
+        '" value="' + esc(answers[f.id]||"") + '">';
+    }
+    if(f.type==="email") html += '<div class="form-error" id="emailError">Please enter a valid email address.</div>';
+    html += '</div>';
+  });
+
+  html += '<div class="consent-wrap"><input type="checkbox" id="marketing_opt_in"' +
+    (answers.marketing_opt_in?' checked':'') + '><span>' + esc(lc.consent) + '</span></div>';
+  html += '</div></div>'; // close lead-form-card and lead-section
+
+  document.getElementById("leadContent").innerHTML = html;
+  document.getElementById("leadSubmit").textContent = lc.cta;
+
+  // Bind lead form events
+  lc.fields.forEach(function(f){
+    var inp = document.getElementById(f.id);
+    if(inp){
+      inp.addEventListener("input", function(){ answers[f.id]=this.value; this.classList.remove("error"); });
+    }
+  });
+
+  document.getElementById("leadBack").addEventListener("click", function(){
+    phase = "quiz";
+    document.getElementById("leadPage").classList.add("hidden");
+    document.getElementById("quizPage").classList.remove("hidden");
+  });
+
+  document.getElementById("leadSubmit").addEventListener("click", function(e){
+    e.preventDefault();
+    var name = (answers.owner_name||"").trim();
+    var email = (answers.owner_email||"").trim();
+    var valid = true;
+
+    var emailErr = document.getElementById("emailError");
+    if(emailErr) emailErr.classList.remove("visible");
+
+    if(!name){
+      var ni = document.getElementById("owner_name");
+      if(ni){ni.classList.add("error"); ni.focus();}
+      valid=false;
+    }
+    if(!email || !isEmail(email)){
+      if(emailErr) emailErr.classList.add("visible");
+      var ei = document.getElementById("owner_email");
+      if(ei){ei.classList.add("error"); if(valid)ei.focus();}
+      valid=false;
+    }
+    if(!valid) return;
+
+    answers.marketing_opt_in = document.getElementById("marketing_opt_in").checked;
+    answers.owner_phone = (answers.owner_phone||"").trim();
+
+    // Tracking
+    fbEv("QuizComplete", {quiz:"Pet Nutrition Quiz"});
+    fbEv("PetProfileCreated", buildProfile());
+    klId(email, {"$first_name":name});
+    klEv("Quiz Completed", {quiz:"Pet Nutrition Quiz"});
+    klEv("Pet Profile Created", buildProfile());
+
+    saveToSupabase();
+    showRecommendations();
+  });
+
+  setTimeout(function(){
+    var first = document.getElementById(lc.fields[0].id);
+    if(first && !first.value) first.focus();
+  }, 300);
+}
+
+function buildProfile(){
+  var bd = answers.birthday || {};
+  var ageStr = "";
+  if(bd.year){
+    var age = new Date().getFullYear() - bd.year;
+    if(age <= 1) ageStr = "Puppy";
+    else if(age <= 7) ageStr = "Adult";
+    else ageStr = "Senior";
+  }
+  return {
+    pet_name: answers.pet_name||"",
+    pet_species: answers.pet_species||"",
+    pet_breed: answers.pet_breed||"",
+    pet_gender: answers.pet_gender||"",
+    pet_age: ageStr,
+    pet_size: answers.pet_size||"",
+    activity_level: answers.activity_level||"",
+    weight_description: answers.body_condition||"",
+    food_format: answers.food_format||"",
+    supplements: (answers._supp_recs||[]).concat(answers.supplements||[]),
+    medical_conditions: answers.health_concerns||[],
+    food_allergies: answers.food_allergies||[],
+    health_concerns: answers.health_other||"",
+    owner_name: answers.owner_name||"",
+    owner_email: answers.owner_email||"",
+    owner_phone: answers.owner_phone||"",
+    marketing_opt_in: !!answers.marketing_opt_in,
+    birthday_month: (answers.birthday||{}).month||null,
+    birthday_year: (answers.birthday||{}).year||null,
+    breed_type: answers.breed_type||""
+  };
+}
+
+function saveToSupabase(){
+  if(!sbClient) return;
+  var p = buildProfile();
+  var lead = {
+    owner_name:p.owner_name, owner_email:p.owner_email, owner_phone:p.owner_phone||null,
+    location:null, pet_name:p.pet_name, pet_species:p.pet_species,
+    pet_breed:p.pet_breed, pet_gender:p.pet_gender, sterilised:null,
+    pet_age:p.pet_age, pet_size:p.pet_size, activity_level:p.activity_level,
+    weight_description:p.weight_description, fussy_eater:null,
+    food_format:p.food_format, supplements:p.supplements,
+    medical_conditions:p.medical_conditions, food_allergies:p.food_allergies,
+    health_concerns:p.health_concerns, marketing_opt_in:p.marketing_opt_in,
+    campaign_id:tracking.campaign_id, client_id:tracking.client_id,
+    utm_source:tracking.utm_source, utm_medium:tracking.utm_medium,
+    utm_campaign:tracking.utm_campaign, utm_content:tracking.utm_content,
+    utm_term:tracking.utm_term, source_campaign:tracking.utm_campaign||"quiz",
+    status:"new"
+  };
+  sbClient.from("leads").insert([lead]).then(function(res){
+    if(res.error) console.warn("Lead save error:", res.error.message);
+    else console.log("Lead saved");
+  });
+}
+
+/* ═══════════════════════════════════════════
+   Product Recommendations (AI-powered)
+   ═══════════════════════════════════════════ */
+var RECOMMEND_API = "https://ads.petcentralsa.co.za/api/quiz/recommend";
+
+function showRecommendations(){
+  phase = "reco";
+  document.getElementById("leadPage").classList.add("hidden");
+  document.getElementById("quizHeader").style.display = "";
+  document.getElementById("recoPage").classList.remove("hidden");
+
+  document.getElementById("recoContent").innerHTML =
+    '<div class="reco-screen"><div class="reco-loading">' +
+    '<div class="reco-spinner"></div>' +
+    '<p style="color:var(--c-muted)">Building ' + esc(pn()) + '\u2019s personalised plan\u2026</p></div></div>';
+
+  var xhr = new XMLHttpRequest();
+  xhr.open("POST", RECOMMEND_API, true);
+  xhr.setRequestHeader("Content-Type","application/json");
+  xhr.timeout = 35000;
+  xhr.onreadystatechange = function(){
+    if(xhr.readyState !== 4) return;
+    console.log("[Reco] status:", xhr.status, "body:", xhr.responseText.substring(0,200));
+    if(xhr.status >= 200 && xhr.status < 300){
+      try {
+        var data = JSON.parse(xhr.responseText);
+        if(data.recommendations && data.recommendations.length){
+          renderRecommendations(data.intro, data.recommendations);
+        } else {
+          console.warn("[Reco] No recommendations in response", data);
+          showCompletion();
+        }
+      } catch(e){ console.error("[Reco] Parse error", e); showCompletion(); }
+    } else { console.warn("[Reco] Non-200 status", xhr.status); showCompletion(); }
+  };
+  xhr.ontimeout = function(){ console.warn("[Reco] Timeout after 35s"); showCompletion(); };
+  xhr.onerror   = function(){ console.error("[Reco] Network error"); showCompletion(); };
+  xhr.send(JSON.stringify({
+    profile: buildProfile(),
+    productClientId: CONFIG.tracking.productClientId
+  }));
+}
+
+function renderRecommendations(intro, recs){
+  if(!recs || !recs.length){ showCompletion(); return; }
+
+  // Fire Klaviyo event with recommendation names
+  var recNames = recs.map(function(r){ return r.name; });
+  klEv("Recommendations Shown", { pet_name: pn(), products: recNames });
+
+  var html = '<div class="reco-screen">' +
+    '<h2 class="reco-heading">' + esc(pn()) + '\u2019s personalised plan</h2>' +
+    (intro ? '<p class="reco-intro">' + esc(intro) + '</p>' : '') +
+    '<div class="reco-grid">';
+
+  recs.forEach(function(p){
+    var imgH = p.image_url
+      ? '<img class="reco-card-img" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+        '<div class="reco-card-placeholder" style="display:none">\uD83D\uDC3E</div>'
+      : '<div class="reco-card-placeholder">\uD83D\uDC3E</div>';
+    html += '<div class="reco-card">' + imgH +
+      '<div class="reco-card-body">' +
+      '<div class="reco-card-name">' + esc(p.name||"Product") + '</div>' +
+      (p.reason ? '<div class="reco-card-reason">' + esc(p.reason) + '</div>' : '') +
+      (p.description ? '<div class="reco-card-desc">' + esc(p.description) + '</div>' : '') +
+      '<div class="reco-card-foot">' +
+      '<span class="reco-card-price">' + (p.price!=null ? "R "+Number(p.price).toFixed(2) : "Price on request") + '</span>' +
+      '<a class="reco-card-btn" href="'+ esc(p.product_url||"#") +'" target="_blank" rel="noopener">Shop Now</a>' +
+      '</div></div></div>';
+  });
+
+  html += '</div>' +
+    '<button class="btn-next-main" style="width:100%;margin-top:24px" id="recoDone">Done — view my profile summary</button>' +
+    '</div>';
+  document.getElementById("recoContent").innerHTML = html;
+  document.getElementById("recoDone").addEventListener("click", showCompletion);
+}
+
+function showCompletion(){
+  phase = "done";
+  document.getElementById("recoPage").classList.add("hidden");
+  document.getElementById("completionPage").classList.remove("hidden");
+  var firstName = (answers.owner_name||"").trim().split(/\s+/)[0] || "there";
+  document.getElementById("completionContent").innerHTML =
+    '<div class="completion">' +
+    '<div class="completion-icon">\uD83D\uDC3E</div>' +
+    '<h2 class="completion-heading">' + esc(pn()) + '\u2019s profile is ready!</h2>' +
+    '<p class="completion-body">Thanks ' + esc(firstName) + '! We\u2019ve sent a summary of ' + esc(pn()) + '\u2019s personalised nutrition plan to <strong>' + esc(answers.owner_email||"your email") + '</strong>.</p>' +
+    '</div>';
+}
+
+/* ═══════════════════════════════════════════
+   Dynamic Config Loader
+   ═══════════════════════════════════════════ */
+function loadRemoteConfig(query, cb){
+  var url = CONFIG.tracking.supabaseUrl + "/rest/v1/quiz_configs?" +
+    query + "&active=eq.true&select=*&limit=1";
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", url, true);
+  xhr.setRequestHeader("apikey", CONFIG.tracking.supabaseKey);
+  xhr.setRequestHeader("Authorization", "Bearer " + CONFIG.tracking.supabaseKey);
+  xhr.setRequestHeader("Accept", "application/json");
+  xhr.onreadystatechange = function(){
+    if(xhr.readyState !== 4) return;
+    if(xhr.status >= 200 && xhr.status < 300){
+      try {
+        var rows = JSON.parse(xhr.responseText);
+        if(rows && rows.length > 0) cb(null, rows[0]);
+        else cb(new Error("Config not found"), null);
+      } catch(e){ cb(e, null); }
+    } else { cb(new Error("HTTP " + xhr.status), null); }
+  };
+  xhr.onerror = function(){ cb(new Error("Network"), null); };
+  xhr.timeout = 8000;
+  xhr.ontimeout = function(){ cb(new Error("Timeout"), null); };
+  xhr.send();
+}
+
+function mergeRemoteConfig(remote){
+  // Brand
+  CONFIG.brand.name = remote.brand_name || CONFIG.brand.name;
+  if(remote.logo_url) CONFIG.brand.logo = remote.logo_url;
+
+  // Colors
+  if(remote.colors){
+    var rc = remote.colors;
+    var cc = CONFIG.brand.colors;
+    if(rc.primary) cc.primary = rc.primary;
+    if(rc.accent) cc.accent = rc.accent;
+    if(rc.accentDark) cc.accentDark = rc.accentDark;
+    if(rc.background) cc.background = rc.background;
+    if(rc.card) cc.card = rc.card;
+    if(rc.text) cc.text = rc.text;
+    if(rc.muted) cc.muted = rc.muted;
+    if(rc.divider) cc.divider = rc.divider;
+  }
+
+  // Fonts
+  if(remote.fonts){
+    var rf = remote.fonts;
+    if(rf.heading) CONFIG.brand.fonts.heading = rf.heading;
+    if(rf.body) CONFIG.brand.fonts.body = rf.body;
+    if(rf.googleFontsUrl) CONFIG.brand.fonts.url = rf.googleFontsUrl;
+    // Custom font files (TTF/OTF from Supabase storage)
+    if(rf.headingUrl || rf.bodyUrl){
+      var fontFaces = "";
+      if(rf.headingUrl){
+        fontFaces += "@font-face{font-family:'CustomHeading';src:url('" + rf.headingUrl + "');font-weight:700;font-display:swap}";
+        CONFIG.brand.fonts.heading = "'CustomHeading', serif";
+      }
+      if(rf.bodyUrl){
+        fontFaces += "@font-face{font-family:'CustomBody';src:url('" + rf.bodyUrl + "');font-weight:400;font-display:swap}";
+        CONFIG.brand.fonts.body = "'CustomBody', sans-serif";
+      }
+      if(fontFaces){
+        var style = document.createElement("style");
+        style.textContent = fontFaces;
+        document.head.appendChild(style);
+      }
+    }
+  }
+
+  // Sections (if provided, override defaults)
+  if(remote.sections && Array.isArray(remote.sections) && remote.sections.length > 0){
+    CONFIG.sections = remote.sections;
+  }
+
+  // Patch pet_species icons to use images instead of emojis
+  CONFIG.sections.forEach(function(sec){
+    sec.questions.forEach(function(q){
+      if(q.id === "pet_species" && q.options){
+        q.options.forEach(function(opt){
+          if(opt.value === "Dog") opt.icon = '<img src="select-dog.png" alt="Dog" style="width:48px;height:auto">';
+          if(opt.value === "Cat") opt.icon = '<img src="select-cat.png" alt="Cat" style="width:48px;height:auto">';
+        });
+      }
+    });
+  });
+
+  // Lead capture
+  if(remote.lead_capture && Object.keys(remote.lead_capture).length > 0){
+    var rlc = remote.lead_capture;
+    if(rlc.heading) CONFIG.leadCapture.heading = rlc.heading;
+    if(rlc.fields) CONFIG.leadCapture.fields = rlc.fields;
+    if(rlc.consent) CONFIG.leadCapture.consent = rlc.consent;
+    if(rlc.cta) CONFIG.leadCapture.cta = rlc.cta;
+  }
+
+  // Tracking
+  if(remote.tracking){
+    var rt = remote.tracking;
+    if(rt.metaPixelId) CONFIG.tracking.metaPixelId = rt.metaPixelId;
+    if(rt.klaviyoId) CONFIG.tracking.klaviyoId = rt.klaviyoId;
+    if(rt.productClientId) CONFIG.tracking.productClientId = rt.productClientId;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   Init
+   ═══════════════════════════════════════════ */
+function initQuiz(){
+  applyTheme();
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    phase = "quiz";
+    document.getElementById("landingPage").classList.add("hidden");
+    document.getElementById("quizPage").classList.remove("hidden");
+    fbEv("QuizStart", {quiz:"Pet Nutrition Quiz"});
+    klEv("Quiz Started", {quiz:"Pet Nutrition Quiz"});
+    renderQuestion("forward");
+  });
+
+  document.getElementById("btnNext").addEventListener("click", function(e){
+    e.preventDefault();
+    goNext();
+  });
+
+  document.getElementById("btnBack").addEventListener("click", function(e){
+    e.preventDefault();
+    goBack();
+  });
+}
+
+// Determine config lookup: ?config=slug (preview), or hostname match (production)
+var configSlug = urlParams.get("config");
+var hostname = window.location.hostname;
+var query = null;
+
+if(configSlug){
+  query = "slug=eq." + encodeURIComponent(configSlug);
+} else if(hostname && hostname !== "localhost" && hostname !== "127.0.0.1"){
+  query = "domain=eq." + encodeURIComponent(hostname);
+}
+
+function buildLandingHTML(){
+  return '<div class="landing">' +
+    '<div class="landing-panel">' +
+      '<div class="landing-badge-row">' +
+        '<img class="landing-hero-asset" src="landing-hero.png" alt="Expert-Led Pet Nutrition — Dog and Cat">' +
+      '</div>' +
+      '<h1 class="landing-heading" id="landingHeading">' + esc(CONFIG.landing.heading) + '</h1>' +
+      '<p class="landing-sub" id="landingSub">' + esc(CONFIG.landing.subtitle) + '</p>' +
+      '<button class="landing-cta" id="startBtn">' + esc(CONFIG.landing.cta) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+if(query){
+  // Show a loading state
+  document.getElementById("landingPage").innerHTML = '<div class="landing"><div class="landing-content" style="min-height:60vh;justify-content:center"><div class="reco-spinner"></div><p style="color:var(--c-muted);margin-top:12px">Loading quiz\u2026</p></div></div>';
+  loadRemoteConfig(query, function(err, remote){
+    if(!err && remote){
+      mergeRemoteConfig(remote);
+    } else {
+      console.warn("Quiz config load failed:", err ? err.message : "not found");
+    }
+    // Always rebuild landing with current config (remote-merged or defaults)
+    document.getElementById("landingPage").innerHTML = buildLandingHTML();
+    initQuiz();
+  });
+} else {
+  initQuiz();
+}
+
+})();
+</script>
+</body>
+</html>
